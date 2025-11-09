@@ -1,0 +1,12 @@
+{
+  "name": "express-frontend",
+  "version": "1.0.0",
+  "description": "Simple Express frontend that serves a form and proxies to Flask backend",
+  "main": "app.js",
+  "scripts": {
+    "start": "node app.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2"
+  }
+}

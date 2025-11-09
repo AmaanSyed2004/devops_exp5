@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Form to Flask Backend</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        max-width: 720px;
+        margin: 2rem auto;
+        padding: 1rem;
+      }
+      label {
+        display: block;
+        margin-top: 0.75rem;
+      }
+      input,
+      textarea {
+        width: 100%;
+        padding: 0.5rem;
+      }
+      button {
+        margin-top: 0.75rem;
+        padding: 0.5rem 1rem;
+      }
+      pre {
+        background: #f7f7f7;
+        padding: 1rem;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Sample form (Express frontend → Flask backend)</h1>
+    <form id="contactForm">
+      <label
+        >Name
+        <input type="text" name="name" required />
+      </label>
+
+      <label
+        >Email
+        <input type="email" name="email" required />
+      </label>
+
+      <label
+        >Age
+        <input type="number" name="age" min="0" />
+      </label>
+
+      <label
+        >Message
+        <textarea name="message" rows="5"></textarea>
+      </label>
+
+      <button type="submit">Send</button>
+    </form>
+
+    <h2>Response</h2>
+    <pre id="response">(no response yet)</pre>
+
+    <script>
+      const form = document.getElementById("contactForm");
+      const resp = document.getElementById("response");
+
+      form.addEventListener("submit", async (ev) => {
+        ev.preventDefault();
+        const fd = new FormData(form);
+        const payload = {};
+        fd.forEach((v, k) => (payload[k] = v));
+
+        resp.textContent = "Sending...";
+
+        try {
+          // We send to the Express proxy endpoint which forwards to the Flask backend
+          const r = await fetch("/proxy/submit", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload),
+          });
+          const data = await r.json();
+          resp.textContent = JSON.stringify(data, null, 2);
+        } catch (err) {
+          resp.textContent = "Error: " + err.message;
+        }
+      });
+    </script>
+  </body>
+</html>
